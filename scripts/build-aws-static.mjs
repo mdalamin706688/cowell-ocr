@@ -88,9 +88,14 @@ export default function HomePage() {
       NEXT_PUBLIC_COGNITO_USER_POOL_ID: process.env.NEXT_PUBLIC_COGNITO_USER_POOL_ID ?? "",
       NEXT_PUBLIC_COGNITO_CLIENT_ID: process.env.NEXT_PUBLIC_COGNITO_CLIENT_ID ?? "",
       NEXT_PUBLIC_COGNITO_IDENTITY_POOL_ID: process.env.NEXT_PUBLIC_COGNITO_IDENTITY_POOL_ID ?? "",
-      NEXT_PUBLIC_OCR_API_BASE_URL:
-        process.env.NEXT_PUBLIC_OCR_API_BASE_URL ??
-        "https://7kiffld346j5xnj2vpgblswdzq0dxxqv.lambda-url.ap-southeast-2.on.aws",
+      // EC2 nginx proxies /api → Lambda. Never bake a Function URL into the
+      // browser bundle (CORS + EC2 IPv6 breakage). Ignore lambda-url secrets.
+      NEXT_PUBLIC_OCR_API_BASE_URL: (() => {
+        const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://32.236.167.34";
+        const raw = (process.env.NEXT_PUBLIC_OCR_API_BASE_URL || "").trim();
+        if (!raw || /lambda-url|\.on\.aws/i.test(raw)) return appUrl;
+        return raw.replace(/\/$/, "");
+      })(),
       // Empty GitHub secret must not disable OCR — only explicit "false" does
       NEXT_PUBLIC_OCR_API_ENABLED:
         process.env.NEXT_PUBLIC_OCR_API_ENABLED === "false" ? "false" : "true",

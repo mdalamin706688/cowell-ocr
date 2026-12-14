@@ -32,6 +32,11 @@ After cutover, add this origin everywhere browsers talk to backends:
 
 - Google OAuth **Authorized JavaScript origins**: `http://32.236.167.34`
 - sheets-export Lambda `ALLOWED_ORIGINS`: include `http://32.236.167.34`
+- OCR: EC2 nginx proxies `/api/` → Sydney Lambda (`infra/nginx-cowell-ocr.conf`).
+  Set `NEXT_PUBLIC_OCR_API_BASE_URL=http://32.236.167.34` (same origin) so the
+  browser never hits Lambda CORS. Do **not** point the FE at the Lambda URL on HTTP EC2.
+- Sheets export (browser-direct): bake `GOOGLE_DRIVE_*`, `GOOGLE_SERVICE_ACCOUNT_JSON`,
+  and `NEXT_PUBLIC_GOOGLE_SHEETS_FOLDER_ID` (same shared folder as CloudFront).
 
 ### GitHub Actions CI/CD (EC2)
 
@@ -48,7 +53,11 @@ Required repository secrets:
 | `NEXT_PUBLIC_COGNITO_REGION` | `ap-southeast-2` |
 | `NEXT_PUBLIC_COGNITO_USER_POOL_ID` | `ap-southeast-2_nBS8AFf0j` |
 | `NEXT_PUBLIC_COGNITO_CLIENT_ID` | `6u93vr761pbcg6u00he1hj9vbh` |
-| `NEXT_PUBLIC_OCR_API_BASE_URL` | `https://7kiffld346j5xnj2vpgblswdzq0dxxqv.lambda-url.ap-southeast-2.on.aws` |
+| `NEXT_PUBLIC_OCR_API_BASE_URL` | `http://32.236.167.34` (nginx → Sydney Lambda) |
+| `GOOGLE_DRIVE_CLIENT_ID` / `SECRET` / `REFRESH_TOKEN` | Same as old CloudFront prod |
+| `GOOGLE_SERVICE_ACCOUNT_JSON` | Same as old CloudFront prod |
+| `NEXT_PUBLIC_GOOGLE_SHEETS_FOLDER_ID` | Shared Drive root folder ID (CloudFront prod) |
+| `GOOGLE_DRIVE_SHARE_WITH` | Emails that get writer access on new sheets |
 | `NEXT_PUBLIC_OCR_API_ENABLED` | `true` |
 
 Optional (same names as before): Sheets / Drive / Identity Pool / Google client IDs.

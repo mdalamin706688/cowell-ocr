@@ -14,7 +14,8 @@ Current pool (Fresh Canvas EC2 frontend):
 - Region: `ap-southeast-2`
 - User Pool ID: `ap-southeast-2_nBS8AFf0j` (`o4o3gg`)
 - App Client ID: `6u93vr761pbcg6u00he1hj9vbh`
-- Identity Pool: not created yet (login works; `/users` admin needs it)
+- Identity Pool ID: `ap-southeast-2:5d44bf01-3c5f-4daf-9f5e-c204e6cd672e` (`cowell-ocr`)
+- Auth IAM role: `CognitoIdentityPoolAuthRole-QoKi8tOJ` (needs cognito-idp List/Admin* on the user pool)
 - Groups: `users`, `super_admin`
 - Admin: `admin@cowell.co.jp`
 

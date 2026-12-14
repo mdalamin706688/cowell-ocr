@@ -46,4 +46,8 @@ NEXT_PUBLIC_OCR_API_ENABLED=true
 
 Backend CORS must allow the FE origin (e.g. `http://32.236.167.34`). CloudFront alone is not enough for the EC2 host.
 
+**EC2 workaround (preferred):** nginx proxies `/api/` to the Sydney Lambda and the FE uses
+`NEXT_PUBLIC_OCR_API_BASE_URL=http://32.236.167.34` (see `infra/nginx-cowell-ocr.conf`).
+Same-origin calls skip browser CORS.
+
 Set `NEXT_PUBLIC_OCR_API_ENABLED=false` to force demo data again.

@@ -211,6 +211,10 @@ function friendlyOcrError(raw: string, status?: number): string {
   if (status === 401 || status === 403) {
     return "セッションが切れています。再度ログインしてください。";
   }
+  // OCR Lambda Cognito verifier misconfigured / wrong pool → opaque 500
+  if (text.includes("authentication service error")) {
+    return "OCR認証の設定に問題があります。管理者に Cognito（Sydney）連携を確認してください。";
+  }
   if (
     status === 413 ||
     text.includes("413") ||
