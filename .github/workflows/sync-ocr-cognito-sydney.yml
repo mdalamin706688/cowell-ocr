@@ -36,25 +36,24 @@ jobs:
           echo "TARGET=$TARGET"
           CUR=$(aws lambda get-function-configuration --function-name "$TARGET" --query 'Environment.Variables' --output json)
           export CUR
-          python3 -c '
-import json, os
-cur = json.loads(os.environ.get("CUR") or "{}")
-pool = os.environ["POOL"]
-client = os.environ["CLIENT"]
-cur.update({
-  "COGNITO_USER_POOL_ID": pool,
-  "COGNITO_POOL_ID": pool,
-  "COGNITO_CLIENT_ID": client,
-  "COGNITO_APP_CLIENT_ID": client,
-  "COGNITO_REGION": "ap-southeast-2",
-})
-ao = cur.get("ALLOWED_ORIGINS") or ""
-if "32.236.167.34" not in ao:
-  parts = [p.strip() for p in ao.split(",") if p.strip()]
-  parts.append("http://32.236.167.34")
-  cur["ALLOWED_ORIGINS"] = ",".join(parts)
-print("apply", {k: cur[k] for k in sorted(cur) if "COGNITO" in k.upper() or k == "ALLOWED_ORIGINS"})
-open("/tmp/lambda-env.json", "w").write(json.dumps({"Variables": cur}))
-'
+          printf '%s\n' \
+            'import json, os' \
+            'cur = json.loads(os.environ.get("CUR") or "{}")' \
+            'pool = os.environ["POOL"]' \
+            'client = os.environ["CLIENT"]' \
+            'cur["COGNITO_USER_POOL_ID"] = pool' \
+            'cur["COGNITO_POOL_ID"] = pool' \
+            'cur["COGNITO_CLIENT_ID"] = client' \
+            'cur["COGNITO_APP_CLIENT_ID"] = client' \
+            'cur["COGNITO_REGION"] = "ap-southeast-2"' \
+            'ao = cur.get("ALLOWED_ORIGINS") or ""' \
+            'if "32.236.167.34" not in ao:' \
+            '    parts = [p.strip() for p in ao.split(",") if p.strip()]' \
+            '    parts.append("http://32.236.167.34")' \
+            '    cur["ALLOWED_ORIGINS"] = ",".join(parts)' \
+            'print("apply", {k: cur[k] for k in sorted(cur) if "COGNITO" in k.upper() or k == "ALLOWED_ORIGINS"})' \
+            'open("/tmp/lambda-env.json", "w").write(json.dumps({"Variables": cur}))' \
+            > /tmp/patch_env.py
+          python3 /tmp/patch_env.py
           aws lambda update-function-configuration --function-name "$TARGET" --environment file:///tmp/lambda-env.json
           echo UPDATED_OK
