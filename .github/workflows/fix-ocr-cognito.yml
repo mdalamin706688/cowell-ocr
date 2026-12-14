@@ -1,0 +1,87 @@
+name: Fix OCR Cognito (Sydney)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION || 'ap-southeast-2' }}
+
+      - name: Find Function URL Lambda and update Cognito env
+        env:
+          POOL: ap-southeast-2_nBS8AFf0j
+          CLIENT: 6u93vr761pbcg6u00he1hj9vbh
+          MARKER: 7kiffld346j5xnj2vpgblswdzq0dxxqv
+        run: |
+          set -euo pipefail
+          echo "Caller:" 
+          aws sts get-caller-identity
+          REGION=$(aws configure get region || echo ap-southeast-2)
+          echo "Region=$REGION"
+          mapfile -t FNS < <(aws lambda list-functions --query 'Functions[].FunctionName' --output text | tr '\t' '\n' | sed '/^$/d')
+          echo "Found ${#FNS[@]} functions"
+          TARGET=""
+          for fn in "${FNS[@]}"; do
+            url=$(aws lambda get-function-url-config --function-name "$fn" --query FunctionUrl --output text 2>/dev/null || true)
+            echo "fn=$fn url=${url:-none}"
+            if [[ "${url}" == *"$MARKER"* ]]; then
+              TARGET="$fn"
+            fi
+          done
+          if [[ -z "$TARGET" ]]; then
+            echo "Trying ap-northeast-1 as well..."
+            mapfile -t FNS2 < <(aws lambda list-functions --region ap-northeast-1 --query 'Functions[].FunctionName' --output text | tr '\t' '\n' | sed '/^$/d')
+            for fn in "${FNS2[@]}"; do
+              url=$(aws lambda get-function-url-config --region ap-northeast-1 --function-name "$fn" --query FunctionUrl --output text 2>/dev/null || true)
+              echo "tokyo fn=$fn url=${url:-none}"
+            done
+            echo "No Lambda matched Function URL marker $MARKER in $REGION"
+            exit 2
+          fi
+          echo "TARGET=$TARGET"
+          CUR=$(aws lambda get-function-configuration --function-name "$TARGET" --query 'Environment.Variables' --output json)
+          export CUR POOL CLIENT
+          NEW=$(python3 <<'PY'
+import json, os
+cur = json.loads(os.environ.get("CUR") or "{}")
+pool = os.environ["POOL"]
+client = os.environ["CLIENT"]
+for k, v in [
+    ("COGNITO_USER_POOL_ID", pool),
+    ("COGNITO_POOL_ID", pool),
+    ("COGNITO_CLIENT_ID", client),
+    ("COGNITO_APP_CLIENT_ID", client),
+    ("COGNITO_REGION", "ap-southeast-2"),
+]:
+    cur[k] = v
+# keep existing ALLOWED_ORIGINS but ensure EC2 is present if key exists
+ao = cur.get("ALLOWED_ORIGINS") or ""
+if "32.236.167.34" not in ao:
+    parts = [p.strip() for p in ao.split(",") if p.strip()]
+    parts.append("http://32.236.167.34")
+    cur["ALLOWED_ORIGINS"] = ",".join(parts)
+print(json.dumps(cur))
+PY
+)
+          export NEW
+          python3 - <<'PY'
+import json, os
+d = json.loads(os.environ["NEW"])
+print("Cognito-related env to apply:")
+print({k: d[k] for k in sorted(d) if "COGNITO" in k.upper() or k == "ALLOWED_ORIGINS"})
+PY
+          # Write env file for AWS CLI (Variables=JSON)
+          python3 - <<'PY'
+import json, os
+open("/tmp/lambda-env.json","w").write(json.dumps({"Variables": json.loads(os.environ["NEW"])}))
+PY
+          aws lambda update-function-configuration \
+            --function-name "$TARGET" \
+            --environment file:///tmp/lambda-env.json
+          echo UPDATED_OK
