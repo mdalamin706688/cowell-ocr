@@ -81,7 +81,7 @@ Lambda env vars:
 | `GOOGLE_SHEETS_FOLDER_ID` | Fixed root folder id |
 | `GOOGLE_DRIVE_SHARE_WITH` | Optional emails granted writer on the root |
 | `COGNITO_REGION` / `COGNITO_USER_POOL_ID` / `COGNITO_CLIENT_ID` | Enables Cognito JWT verification (recommended) |
-| `ALLOWED_ORIGINS` | e.g. `https://d1xs8fe440jh05.cloudfront.net` |
+| `ALLOWED_ORIGINS` | e.g. `https://d1xs8fe440jh05.cloudfront.net,http://32.236.167.34` |
 
 Endpoints: `GET /root` (fixed root + children for the duplicate check),
 `POST /export` (rows + projectName + sourceFiles). Function URL payloads are
@@ -103,3 +103,7 @@ and redeploy the frontend.
 - Never put a service account private key in `NEXT_PUBLIC_*` or client bundles
 - `drive.file` scope lets the service account see its own files plus anything
   shared with it (like the fixed root folder)
+
+## EC2 frontend origin
+
+Add `http://32.236.167.34` to Google OAuth Authorized JavaScript origins and to sheets-export Lambda `ALLOWED_ORIGINS`.

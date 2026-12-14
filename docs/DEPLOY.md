@@ -1,6 +1,35 @@
 # Deployment
 
-## AWS S3 + CloudFront (static frontend)
+## AWS EC2 + nginx (static frontend — current)
+
+| Item | Value |
+|------|--------|
+| Live URL | `http://32.236.167.34` |
+| Instance | `i-05c6631959fe38d81` (`cowell-ocr-frontend`) |
+| Region | `ap-southeast-2` (Sydney) |
+| Account | Fresh Canvas `356468128044` |
+| OS / user | Ubuntu / `ubuntu` |
+| Web root | `/var/www/cowell-ocr` |
+| SG | `launch-wizard-1` (`sg-013b869d18e933e8a`) — SSH 22 + HTTP 80 |
+| SSH key | local `~/Downloads/cowell-ocr-ec2.pem` (not in git) |
+
+Redeploy static build:
+
+```bash
+export EC2_HOST=32.236.167.34
+export EC2_KEY=~/Downloads/cowell-ocr-ec2.pem
+export NEXT_PUBLIC_APP_URL=http://32.236.167.34
+# plus Cognito / OCR / Sheets NEXT_PUBLIC_* as needed
+node scripts/build-aws-static.mjs
+./scripts/deploy-ec2.sh
+```
+
+After cutover, add this origin everywhere browsers talk to backends:
+
+- Google OAuth **Authorized JavaScript origins**: `http://32.236.167.34`
+- sheets-export Lambda `ALLOWED_ORIGINS`: include `http://32.236.167.34`
+
+## AWS S3 + CloudFront (static frontend — previous)
 
 Live URL (after deploy): `https://d1xs8fe440jh05.cloudfront.net`
 
