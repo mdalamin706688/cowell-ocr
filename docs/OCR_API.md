@@ -1,6 +1,8 @@
 # Backend OCR API
 
-Live docs: https://4gzkbzzubqjzwcx7mf3xcjpb7i0rdssf.lambda-url.ap-northeast-1.on.aws/docs
+Live docs (Sydney production): https://7kiffld346j5xnj2vpgblswdzq0dxxqv.lambda-url.ap-southeast-2.on.aws/docs
+
+Legacy Tokyo: https://4gzkbzzubqjzwcx7mf3xcjpb7i0rdssf.lambda-url.ap-northeast-1.on.aws/docs
 
 ## Frontend wiring
 
@@ -38,8 +40,10 @@ Backend OpenAPI: `/api/ocr` uses `HTTPBearer`. Production requires a valid Cogni
 ## Env
 
 ```text
-NEXT_PUBLIC_OCR_API_BASE_URL=https://4gzkbzzubqjzwcx7mf3xcjpb7i0rdssf.lambda-url.ap-northeast-1.on.aws
+NEXT_PUBLIC_OCR_API_BASE_URL=https://7kiffld346j5xnj2vpgblswdzq0dxxqv.lambda-url.ap-southeast-2.on.aws
 NEXT_PUBLIC_OCR_API_ENABLED=true
 ```
+
+Backend CORS must allow the FE origin (e.g. `http://32.236.167.34`). CloudFront alone is not enough for the EC2 host.
 
 Set `NEXT_PUBLIC_OCR_API_ENABLED=false` to force demo data again.

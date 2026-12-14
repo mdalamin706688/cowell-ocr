@@ -89,7 +89,7 @@ export default function HomePage() {
       NEXT_PUBLIC_COGNITO_IDENTITY_POOL_ID: process.env.NEXT_PUBLIC_COGNITO_IDENTITY_POOL_ID ?? "",
       NEXT_PUBLIC_OCR_API_BASE_URL:
         process.env.NEXT_PUBLIC_OCR_API_BASE_URL ??
-        "https://4gzkbzzubqjzwcx7mf3xcjpb7i0rdssf.lambda-url.ap-northeast-1.on.aws",
+        "https://7kiffld346j5xnj2vpgblswdzq0dxxqv.lambda-url.ap-southeast-2.on.aws",
       NEXT_PUBLIC_OCR_API_ENABLED:
         process.env.NEXT_PUBLIC_OCR_API_ENABLED === "false" ? "false" : "true",
       NEXT_PUBLIC_APP_BUILD_ID:

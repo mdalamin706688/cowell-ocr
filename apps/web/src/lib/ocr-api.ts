@@ -451,7 +451,7 @@ async function postOcrBatchWithSplit(
  * Call remote COWELL OCR API with multipart upload.
  * Reports real upload % then eases through reading until the response arrives.
  * Large PDFs are converted to page JPEGs so the request stays under Lambda's ~6MB body limit.
- * Docs: https://4gzkbzzubqjzwcx7mf3xcjpb7i0rdssf.lambda-url.ap-northeast-1.on.aws/docs
+ * Docs: https://7kiffld346j5xnj2vpgblswdzq0dxxqv.lambda-url.ap-southeast-2.on.aws/docs
  */
 export async function runRemoteOcr(
   prompt: string,

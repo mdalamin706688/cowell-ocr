@@ -48,7 +48,7 @@ Required repository secrets:
 | `NEXT_PUBLIC_COGNITO_REGION` | `ap-southeast-2` |
 | `NEXT_PUBLIC_COGNITO_USER_POOL_ID` | `ap-southeast-2_nBS8AFf0j` |
 | `NEXT_PUBLIC_COGNITO_CLIENT_ID` | `6u93vr761pbcg6u00he1hj9vbh` |
-| `NEXT_PUBLIC_OCR_API_BASE_URL` | OCR Lambda Function URL |
+| `NEXT_PUBLIC_OCR_API_BASE_URL` | `https://7kiffld346j5xnj2vpgblswdzq0dxxqv.lambda-url.ap-southeast-2.on.aws` |
 | `NEXT_PUBLIC_OCR_API_ENABLED` | `true` |
 
 Optional (same names as before): Sheets / Drive / Identity Pool / Google client IDs.
