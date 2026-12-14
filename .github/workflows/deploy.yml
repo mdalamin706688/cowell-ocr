@@ -1,8 +1,7 @@
 name: Deploy Production
 
+# Legacy Vercel — manual only (EC2 is the active deploy target).
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 concurrency:

@@ -1,8 +1,7 @@
 name: Deploy AWS (S3 + CloudFront)
 
+# Legacy S3 + CloudFront — manual only (EC2 is the active deploy target).
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 concurrency:

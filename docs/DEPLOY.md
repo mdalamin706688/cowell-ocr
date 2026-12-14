@@ -19,7 +19,11 @@ Redeploy static build:
 export EC2_HOST=32.236.167.34
 export EC2_KEY=~/Downloads/cowell-ocr-ec2.pem
 export NEXT_PUBLIC_APP_URL=http://32.236.167.34
-# plus Cognito / OCR / Sheets NEXT_PUBLIC_* as needed
+# Cognito (Fresh Canvas Sydney pool)
+export NEXT_PUBLIC_COGNITO_REGION=ap-southeast-2
+export NEXT_PUBLIC_COGNITO_USER_POOL_ID=ap-southeast-2_nBS8AFf0j
+export NEXT_PUBLIC_COGNITO_CLIENT_ID=6u93vr761pbcg6u00he1hj9vbh
+# plus OCR / Sheets NEXT_PUBLIC_* as needed
 node scripts/build-aws-static.mjs
 ./scripts/deploy-ec2.sh
 ```
@@ -28,6 +32,30 @@ After cutover, add this origin everywhere browsers talk to backends:
 
 - Google OAuth **Authorized JavaScript origins**: `http://32.236.167.34`
 - sheets-export Lambda `ALLOWED_ORIGINS`: include `http://32.236.167.34`
+
+### GitHub Actions CI/CD (EC2)
+
+Push to `main` on `JB-Connect-Ltd/cowell-ocr` runs **Deploy EC2 (nginx)** (`.github/workflows/deploy-ec2.yml`).
+
+Required repository secrets:
+
+| Secret | Value |
+|--------|--------|
+| `EC2_HOST` | `32.236.167.34` |
+| `EC2_USER` | `ubuntu` |
+| `EC2_SSH_PRIVATE_KEY` | contents of `cowell-ocr-ec2.pem` |
+| `NEXT_PUBLIC_APP_URL` | `http://32.236.167.34` |
+| `NEXT_PUBLIC_COGNITO_REGION` | `ap-southeast-2` |
+| `NEXT_PUBLIC_COGNITO_USER_POOL_ID` | `ap-southeast-2_nBS8AFf0j` |
+| `NEXT_PUBLIC_COGNITO_CLIENT_ID` | `6u93vr761pbcg6u00he1hj9vbh` |
+| `NEXT_PUBLIC_OCR_API_BASE_URL` | OCR Lambda Function URL |
+| `NEXT_PUBLIC_OCR_API_ENABLED` | `true` |
+
+Optional (same names as before): Sheets / Drive / Identity Pool / Google client IDs.
+
+Manual redeploy: Actions → **Deploy EC2 (nginx)** → Run workflow.
+
+Legacy **Deploy AWS (S3 + CloudFront)** and **Deploy Production** (Vercel) are `workflow_dispatch` only.
 
 ## AWS S3 + CloudFront (static frontend — previous)
 
@@ -43,10 +71,10 @@ Live URL (after deploy): `https://d1xs8fe440jh05.cloudfront.net`
 | `S3_BUCKET_NAME` | `cowell-ocr-frontend` |
 | `CLOUDFRONT_DISTRIBUTION_ID` | `E310HKOK8I8549` |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | OAuth Web client ID (unused — export uses the service account) |
-| `NEXT_PUBLIC_COGNITO_REGION` | `ap-northeast-1` |
-| `NEXT_PUBLIC_COGNITO_USER_POOL_ID` | Cognito User Pool ID |
-| `NEXT_PUBLIC_COGNITO_CLIENT_ID` | Cognito App Client ID (public) |
-| `NEXT_PUBLIC_COGNITO_IDENTITY_POOL_ID` | Cognito Identity Pool (user admin) |
+| `NEXT_PUBLIC_COGNITO_REGION` | `ap-southeast-2` (EC2) / `ap-northeast-1` (legacy) |
+| `NEXT_PUBLIC_COGNITO_USER_POOL_ID` | Cognito User Pool ID (`ap-southeast-2_nBS8AFf0j` on EC2) |
+| `NEXT_PUBLIC_COGNITO_CLIENT_ID` | Cognito App Client ID (`6u93vr761pbcg6u00he1hj9vbh` on EC2) |
+| `NEXT_PUBLIC_COGNITO_IDENTITY_POOL_ID` | Cognito Identity Pool (user admin; optional for login) |
 | `NEXT_PUBLIC_OCR_API_BASE_URL` | `https://….lambda-url.ap-northeast-1.on.aws` |
 | `NEXT_PUBLIC_OCR_API_ENABLED` | `true` (live OCR) or `false` (demo fallback) |
 | `NEXT_PUBLIC_APP_URL` | `https://d1xs8fe440jh05.cloudfront.net` (optional) |

@@ -4,12 +4,21 @@
 
 | Env | Example |
 |-----|---------|
-| `NEXT_PUBLIC_COGNITO_REGION` | `ap-northeast-1` (Tokyo) |
-| `NEXT_PUBLIC_COGNITO_USER_POOL_ID` | `ap-northeast-1_xxxxx` |
+| `NEXT_PUBLIC_COGNITO_REGION` | `ap-southeast-2` (Sydney) |
+| `NEXT_PUBLIC_COGNITO_USER_POOL_ID` | `ap-southeast-2_xxxxx` |
 | `NEXT_PUBLIC_COGNITO_CLIENT_ID` | app client id (public, no secret) |
-| `NEXT_PUBLIC_COGNITO_IDENTITY_POOL_ID` | `ap-northeast-1:xxxx` (for user list / add / delete) |
+| `NEXT_PUBLIC_COGNITO_IDENTITY_POOL_ID` | `ap-southeast-2:xxxx` (for user list / add / delete) |
 
-Current Tokyo pool (FE):
+Current pool (Fresh Canvas EC2 frontend):
+
+- Region: `ap-southeast-2`
+- User Pool ID: `ap-southeast-2_nBS8AFf0j` (`o4o3gg`)
+- App Client ID: `6u93vr761pbcg6u00he1hj9vbh`
+- Identity Pool: not created yet (login works; `/users` admin needs it)
+- Groups: `users`, `super_admin`
+- Admin: `admin@cowell.co.jp`
+
+Previous Tokyo pool (legacy CloudFront):
 
 - Region: `ap-northeast-1`
 - User Pool ID: `ap-northeast-1_PSwT62Lds`
@@ -61,7 +70,7 @@ User **list / add / delete** use Cognito Admin APIs. The browser gets **temporar
         "cognito-idp:AdminGetUser",
         "cognito-idp:AdminAddUserToGroup"
       ],
-      "Resource": "arn:aws:cognito-idp:ap-northeast-1:ACCOUNT_ID:userpool/ap-northeast-1_PSwT62Lds"
+      "Resource": "arn:aws:cognito-idp:ap-southeast-2:356468128044:userpool/ap-southeast-2_nBS8AFf0j"
     }
   ]
 }
